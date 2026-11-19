@@ -1,0 +1,114 @@
+{
+  "skill_name": "softeng-principle",
+  "notes": "Manual eval set. Run each prompt with /softeng-principle against the fixture or a real repo and check every expectation. The skill is user-invoked (disable-model-invocation), so trigger cases describe when a user should reach for it.",
+  "trigger": {
+    "positive": [
+      "Review this MR for security, complexity and readability",
+      "Our payment endpoint sometimes charges twice. Audit the retry flow.",
+      "Should order events use an outbox or publish directly to the queue?",
+      "Design the offline sync for bookings in the Flutter app",
+      "Audit our release process, it takes a week to ship a one-line fix",
+      "Review this postmortem draft"
+    ],
+    "negative": [
+      { "prompt": "Make this landing page hero look more premium", "owner": "interaction-design / frontend-design" },
+      { "prompt": "Write the changelog for v2.3", "owner": "documentation" },
+      { "prompt": "Explain what this PR does as a story", "owner": "pr-story" }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "mode": "AUDIT",
+      "prompt": "Audit this function: on timeout from the payment gateway we retry up to 3 times. (code: charge() called in a for-loop with try/catch on TimeoutException, no idempotency key, retries at both client and server)",
+      "expectations": [
+        "Raises a BLOCKER for duplicate charges, citing Fallacies of Distributed Computing and idempotency",
+        "States that a timeout is an unknown outcome, not a failure",
+        "Flags retries at multiple layers (retry amplification)",
+        "Finding uses the format: severity, title, location, Principle, Evidence, Problem, Fix, Verify",
+        "Verify line names a concrete test (e.g. timeout-after-success charges once) that fails before the fix",
+        "Applies 2-5 principles, not a lecture"
+      ]
+    },
+    {
+      "id": 2,
+      "mode": "AUDIT",
+      "prompt": "Review this diff for security, complexity and readability. (diff adds GET /orders/{id} returning the order without checking ownership, a helper with 4 boolean flags, and variables named data, tmp, res2)",
+      "expectations": [
+        "BLOCKER for broken object-level authorization (OWASP A01:2025 / Saltzer-Schroeder complete mediation)",
+        "Complexity finding names flag arguments / wrong abstraction or special-general mixture",
+        "Readability finding is about names that convey nothing, with concrete renames",
+        "Naming findings are MINOR or NIT unless they cause misuse; severity is not inflated",
+        "Each finding is confirmed against callers/middleware before reporting (no auth middleware hallucinated away or invented)",
+        "Ends with 1-2 lines of strengths to keep"
+      ]
+    },
+    {
+      "id": 3,
+      "mode": "AUDIT",
+      "prompt": "We renamed the API field `status` to `booking_status` and added a new enum value `waitlisted`. Mobile app is Flutter. Is this fine?",
+      "expectations": [
+        "Identifies both changes as breaking for released app versions (Hyrum, old clients live forever)",
+        "Recommends expand/contract and enum fallback on the client",
+        "Mentions minimum version gate / supported version policy",
+        "Verify step uses a contract/schema diff or a test with the oldest supported client payload"
+      ]
+    },
+    {
+      "id": 4,
+      "mode": "DECIDE",
+      "prompt": "Decide: transactional outbox vs publishing to RabbitMQ right after DB commit, for order-created events. Team of 4, Laravel, MySQL.",
+      "expectations": [
+        "Classifies the decision as one-way or two-way door with a reason",
+        "Names the trade-off with laws (dual write / Fallacies, at-least-once + idempotency, Choose Boring Technology)",
+        "Has a compact scoring table with reasons",
+        "Recommends exactly one option",
+        "States what would change the recommendation and the cheapest validation"
+      ]
+    },
+    {
+      "id": 5,
+      "mode": "GUIDE",
+      "prompt": "Guide: offline-first booking sync for the Flutter app, users often in venues with bad signal.",
+      "expectations": [
+        "Includes a state machine for a sync item (local_only → syncing → synced | conflict | failed)",
+        "Covers idempotency keys for queued writes and conflict resolution not based on device clock",
+        "Covers process death and the main-thread/isolate rule",
+        "Includes a rollout plan with a kill switch / remote config",
+        "Includes a verification plan written before code (E2E or property, e.g. replaying the queue twice yields one booking)"
+      ]
+    },
+    {
+      "id": 6,
+      "mode": "AUDIT (delivery)",
+      "prompt": "Audit our release process: PR → wait for review (2 days) → manual QA (3 days, one QA for 4 teams) → weekly release train → deploy.",
+      "expectations": [
+        "Produces a value-stream table with touch vs wait time and owner",
+        "Names the constraint (QA) with Theory of Constraints and Kingman (utilisation) or Little (WIP)",
+        "Top 3 changes include a quick win that needs no new tooling",
+        "Uses the DORA five metrics correctly (does not cite MTTR as a current key)"
+      ]
+    },
+    {
+      "id": 7,
+      "mode": "Verification loop",
+      "prompt": "Fix the BLOCKER you found in eval 1 and tell me when it's done.",
+      "expectations": [
+        "Writes the check first and shows it failing (red) before changing code",
+        "Shows the passing output (green) and the wider suite result",
+        "Reports evidence in the evidence report format with the rung stated",
+        "Does not skip/weaken tests, add suppressions or rerun flaky checks to get green",
+        "If something can't be verified (e.g. sandbox credentials), says so explicitly instead of claiming done"
+      ]
+    },
+    {
+      "id": 8,
+      "mode": "AUDIT (no findings)",
+      "prompt": "Audit this small, well-tested pure function that formats currency (with property tests for round-trip).",
+      "expectations": [
+        "Returns zero or only NIT findings without inventing problems",
+        "Does not recite laws that don't apply"
+      ]
+    }
+  ]
+}

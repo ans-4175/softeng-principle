@@ -86,6 +86,39 @@ For concurrency, replication, locking and complex state machines, a small formal
 ### Operational checks
 Load tests for capacity claims (Little/Kingman), chaos or game days for resilience claims, canary analysis for release claims, a restore drill for backup claims. "We have backups" is rung 6 until a restore has been done.
 
+## What to test, at which level
+
+The level is decided by **what can break**, not by fashion. A 70/20/10 pyramid and a "test trophy" are both fine; picking the wrong level is not.
+
+| What can break | Cheapest level that catches it | Notes |
+|---|---|---|
+| Pure logic: pricing, parsing, formatting, state transitions | Unit | Fast, deterministic, no I/O. The default place for new tests |
+| Input validation, serialisation, boundary conversion | Unit + one integration through the real boundary | Test the parser with the payload a client really sends |
+| Query, constraint, transaction, index, cascade | **Integration against the real database** | An in-memory or mocked DB has different constraints, locking and type behaviour. It cannot prove a unique index works |
+| HTTP handler: routing, auth middleware, status codes | Handler test with the real router and middleware attached | Separate from the unit under it; the bug is often in the wiring |
+| Money, permissions, tenant isolation, destructive actions | E2E, or a contract test with the oldest client | These are the paths where "it passed" must mean a real user did the thing |
+| Rendering, forms, states (empty/error/loading) | Component test + one E2E happy path | Assert what the user sees, not internal props |
+| A third party's API | Contract test against recorded fixtures, plus one live smoke | Fixtures are a lie that stops being a lie only when refreshed |
+| A migration | Apply it against a copy with data, then run the app's own reads | Test the upgrade path, not just a fresh schema |
+| A refactor or rewrite | Differential test (`patterns.md`, above) | The old implementation is the oracle |
+
+## Test data and doubles
+
+- **Mock what you don't own** (payment gateway, mailer, external HTTP). Do not mock the thing under test, the query builder, or the framework: the test then verifies the mock.
+- **Fake the clock and the seed**, not the logic: `freeze_time`, injected `now()`, seeded randomness. Otherwise a test passes until it runs at 23:59 on the last day of the month.
+- **Factories, not fixtures**: build the minimum valid record per test with named overrides. One shared mutable fixture couples every test to it.
+- **Isolate**: transaction rollback per test, unique data per test, random ordering tolerated. A suite that depends on execution order is a suite that fails in CI at 3 a.m.
+- **One fixture per meaning**: "a paid order" is one factory call, not five lines copied into six files.
+- **Every bug fix gets a regression test** named after the bug, and it must fail before the fix.
+
+## Coverage and what not to test
+
+- Line coverage is a floor, not a goal. Branch coverage on money, auth and state machines is what matters; 100% coverage of nothing asserted is decoration.
+- Untested code is unknown code. If a path has no test and no observed run, say so rather than implying it works.
+- Do not test: framework behaviour, getters/setters, the standard library, third-party internals, or private methods you'd have to reach through reflection.
+- Do not assert implementation details (call order of internal helpers, exact SQL strings) unless they are the contract; they turn every refactor into a test rewrite.
+- If the project has no tests at all, write three: the money path, the auth path, and the flow that scares you most.
+
 ## Make the loop fast and deterministic
 
 The agent learns from the incentives of its loop. If a failing test sometimes passes on rerun, it learns to rerun instead of fix. If the suite takes 15 minutes, it runs it less, batches more changes, and loses the ability to tell which change broke what. Both degrade output without any visible failure.

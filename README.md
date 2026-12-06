@@ -109,11 +109,11 @@ skills/softeng-principle/
     security.md               trust boundaries, STRIDE, Saltzer-Schroeder, OWASP 2025, mobile security
     patterns.md               timeouts, retries, idempotency, consistency, errors, caching, flags, migrations
     states-failures.md        state machines, failure-mode coverage, FMEA-lite
-    contracts.md              APIs, breaking changes, expand/contract, events, old clients
+    contracts.md              endpoint design, errors, idempotency, breaking changes, webhooks, events
     operability.md            SLIs/SLOs, golden signals, RED/USE, logs, alerts, runbooks
     delivery-flow.md          Three Ways, DORA, value stream, CI/CD, review, release, incidents, teams
     mobile.md                 frames, lifecycle, offline, staged release, version gates, vitals
-    verification.md           evidence ladder, check-first, the fix loop, property/differential tests
+    verification.md           evidence ladder, which test at which level, doubles, data, fix loop
     vibecoder.md              plain-language contract, 30-minute triage, AI-code failure shapes
     ai-code.md                agent-generated code: the 15 shapes, how to confirm and fix each
     data-model.md             schema, indexes, queries, transactions, deletion, multi-tenancy

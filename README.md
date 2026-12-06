@@ -115,7 +115,9 @@ skills/softeng-principle/
     mobile.md                 frames, lifecycle, offline, staged release, version gates, vitals
     verification.md           evidence ladder, check-first, the fix loop, property/differential tests
     vibecoder.md              plain-language contract, 30-minute triage, AI-code failure shapes
-evals/cases.json              trigger and behaviour expectations for the skill
+    ai-code.md                agent-generated code: the 15 shapes, how to confirm and fix each
+    data-model.md             schema, indexes, queries, transactions, deletion, multi-tenancy
+    frontend.md               client state, fetching, forms, XSS, browser auth, performance
 ```
 
 `SKILL.md` stays small; the agent opens a reference only when the task needs it.

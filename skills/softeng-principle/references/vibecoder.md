@@ -34,19 +34,15 @@ When the request is "just look at it", walk these in order and mark each `pass` 
 
 ## What AI-generated code fails at
 
-These are the recurring shapes, in rough order of how much damage they do. Name the shape, not the vibe.
+The full table — every shape, how to confirm it, how to fix it — is in `ai-code.md`. The five that cause the most damage:
 
-- **Missing ownership check.** The endpoint accepts `userId`/`orderId` from the request and returns the row. The single most common real vulnerability in generated CRUD apps.
+- **Missing ownership check.** The endpoint accepts `userId`/`orderId` from the request and returns the row. The most common real vulnerability in generated CRUD apps.
 - **Client-side-only rules.** Plan limits, role checks, price calculation: enforced in the browser and re-derived from the request on the server.
 - **Swallowed failure.** `except: pass`, `catch {}`, `.catch(() => {})` — the UI shows success while the write failed.
-- **Retries without idempotency.** Timeout on a payment or email becomes a duplicate side effect.
-- **Duplicated feature, one copy fixed.** The same handler in three files; the next change lands in one.
+- **Retries without idempotency.** A timeout on a payment or email becomes a duplicate side effect.
 - **Unbounded work.** `SELECT *` with no `LIMIT`, fetching all rows then filtering in code, N+1 in a loop, synchronous calls in a render path.
-- **Type escapes.** `any`, `as unknown as`, `# type: ignore`, `!` — each one is a hole where the compiler used to check.
-- **Tautological tests.** Tests that assert mocks, snapshots regenerated until green, or no tests at all behind "100% coverage".
-- **Dead scaffolding.** Unused imports, abandoned alternate implementations, feature flags for features that shipped, TODOs carrying business rules.
-- **Prompt-only business rules.** The behaviour exists because the prompt said so, in no file, testable by nobody.
-- **Over-abstraction for one caller.** Config objects, plugin systems and six layers of indirection around a single screen.
+
+Also worth grepping once the codebase is large: duplicated features with one copy fixed, type escapes (`any`, `# type: ignore`), tautological tests, dead scaffolding, and business rules that exist only in the prompt.
 
 ## Handing work back
 

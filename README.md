@@ -1,6 +1,6 @@
 # softeng-principle
 
-> *"Works on my machine."* — every incident report, line one
+> *"It worked in the demo."* — every app, right up until it met a real user
 
 An agent skill that reviews your engineering work like a senior staff engineer would. Every opinion names the law behind it, and nothing counts as done until a check has been run and its output shown.
 
@@ -35,7 +35,7 @@ Every mode runs on the same **verification loop**: write the check first → sho
 
 ## If you don't read code
 
-You shipped something with an AI agent, it has real users, and you have no idea whether the login page is actually checking who owns what. You are not looking for a lecture on Parnas. You want to know **what to fix next, and whether it is safe to keep going.**
+You shipped something with an AI agent, it has real users, and you have no idea whether the login page is actually checking who owns what. The agent wrote it, you pushed it live, and neither of you can explain line 412. You are not looking for a lecture on Parnas. You want to know **what to fix next, and whether it is safe to keep going.**
 
 The skill switches presentation, not standards:
 

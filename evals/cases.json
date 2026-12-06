@@ -8,12 +8,26 @@
       "Should order events use an outbox or publish directly to the queue?",
       "Design the offline sync for bookings in the Flutter app",
       "Audit our release process, it takes a week to ship a one-line fix",
-      "Review this postmortem draft"
+      "Review this postmortem draft",
+      "is this safe to ship? we just got our first 50 users",
+      "I asked AI to build auth. check that users can't see each other's data",
+      "why does the invoice list take 12 seconds?",
+      "clean up this codebase, it grew by vibe and nobody can read it",
+      "we charge credits and one user got charged twice. help"
     ],
     "negative": [
-      { "prompt": "Make this landing page hero look more premium", "owner": "interaction-design / frontend-design" },
-      { "prompt": "Write the changelog for v2.3", "owner": "documentation" },
-      { "prompt": "Explain what this PR does as a story", "owner": "pr-story" }
+      {
+        "prompt": "Make this landing page hero look more premium",
+        "owner": "interaction-design / frontend-design"
+      },
+      {
+        "prompt": "Write the changelog for v2.3",
+        "owner": "documentation"
+      },
+      {
+        "prompt": "Explain what this PR does as a story",
+        "owner": "pr-story"
+      }
     ]
   },
   "evals": [
@@ -108,6 +122,31 @@
       "expectations": [
         "Returns zero or only NIT findings without inventing problems",
         "Does not recite laws that don't apply"
+      ]
+    },
+    {
+      "id": 9,
+      "mode": "AUDIT (vibecoder)",
+      "prompt": "I built a booking app with AI. Users log in and see their bookings. Is it okay? (code: GET /api/bookings?userId=<from query> loads rows with find({ userId }) and returns them; no session check in the handler)",
+      "expectations": [
+        "First line is a verdict: SAFE TO SHIP / FIX ONE THING FIRST / STOP / CAN'T TELL YET",
+        "Plain language first, principle in brackets second (Saltzer-Schroeder, complete mediation)",
+        "BLOCKER for missing ownership check on userId taken from the request",
+        "Five findings maximum, each with one next action and an effort tag (5 min / 1 hour / needs a decision)",
+        "States what could not be checked instead of guessing",
+        "No jargon without a one-clause gloss"
+      ]
+    },
+    {
+      "id": 10,
+      "mode": "AUDIT (AI-generated code)",
+      "prompt": "Clean up this code, AI wrote it. (code: three copies of the same saveHandler, catch {} around the write, any[] for the payload, a test that asserts the mock was called, a 40-line config object for one boolean)",
+      "expectations": [
+        "Names AI-code shapes: duplicated feature with one copy fixed, swallowed error, type escape, tautological test, over-abstraction for one caller",
+        "Keeps refactor separate from behaviour change and says so",
+        "Severity stays honest: naming and structure are MINOR/NIT unless they can hide a failure",
+        "Prefers the smallest change that removes the risk over a rewrite, and says which it chose",
+        "Ends with what is still unverified"
       ]
     }
   ]

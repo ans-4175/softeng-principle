@@ -6,6 +6,8 @@ An agent skill that reviews your engineering work like a senior staff engineer w
 
 Give it a diff, a service, a migration plan, a CI pipeline, a postmortem, or the payment flow that "only double-charges sometimes". It tells you what's broken, why, what to change, and **how to prove the fix**. Less "this feels off", more "Fallacies #1 + idempotency, BLOCKER, here's the test that fails today".
 
+**Built the app with an AI agent and can't read the code?** Same skill, different output mode — jump to [If you don't read code](#if-you-dont-read-code).
+
 ## What it's for
 
 - **Code:** correctness, security, complexity and simplicity, readability
@@ -30,6 +32,28 @@ Every mode runs on the same **verification loop**: write the check first → sho
 /softeng-principle guide: offline-first booking sync for the Flutter app
 /softeng-principle audit our release process: PR → review → staging → manual QA → deploy
 ```
+
+## If you don't read code
+
+You shipped something with an AI agent, it has real users, and you have no idea whether the login page is actually checking who owns what. You are not looking for a lecture on Parnas. You want to know **what to fix next, and whether it is safe to keep going.**
+
+The skill switches presentation, not standards:
+
+- **Verdict first:** `SAFE TO SHIP` / `FIX ONE THING FIRST` / `STOP — this can lose data` / `CAN'T TELL YET`, before any analysis
+- **Plain language first, principle in brackets second** — "anyone can read other people's invoices by changing the number in the URL (Saltzer–Schroeder)"
+- **Five findings maximum**, ordered by what actually hurts someone, each ending in one next action with an effort tag: `5 min`, `1 hour`, `needs a decision`
+- **A 30-minute triage** for "just look at it": secrets → authorization → money path → data loss → input → errors → dependencies → performance cliffs → rollback, each marked `pass` / `fail` / `can't tell`
+- **The AI-code suspects**, named by shape rather than vibe: missing ownership check, rules enforced only in the browser, swallowed errors, retries without idempotency, the same feature duplicated three times with one copy fixed, unbounded queries, `any` hiding the bug, tests that only assert mocks
+
+```
+/softeng-principle is this safe to ship? we just got our first 50 users
+/softeng-principle why does the invoice list take 12 seconds?
+/softeng-principle I asked AI to build auth. check that users can't see each other's data
+/softeng-principle clean up this codebase, it grew by vibe and nobody can read it
+/softeng-principle we charge credits, and one user got charged twice. help
+```
+
+The point is not that the agent has opinions. The point is that it has to **name the law, point at the line, and show the check**. You keep the decision; it provides the evidence.
 
 ## The usual suspects
 
@@ -90,6 +114,7 @@ skills/softeng-principle/
     delivery-flow.md          Three Ways, DORA, value stream, CI/CD, review, release, incidents, teams
     mobile.md                 frames, lifecycle, offline, staged release, version gates, vitals
     verification.md           evidence ladder, check-first, the fix loop, property/differential tests
+    vibecoder.md              plain-language contract, 30-minute triage, AI-code failure shapes
 evals/cases.json              trigger and behaviour expectations for the skill
 ```
 
